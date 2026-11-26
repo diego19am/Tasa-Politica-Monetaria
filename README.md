@@ -27,24 +27,38 @@ Tasa-Politica-Monetaria/
 ├── .env.example            # plantilla de credenciales (el .env real NO se sube)
 ├── .gitignore
 ├── src/
-│   ├── carga_db.py         # Hito 2: API (BDE BCCh + FRED) -> SQLite
+│   ├── config.py           # rutas y credenciales (leídas desde .env)
+│   ├── extraccion.py       # funciones de conexión a las APIs (BDE BCCh + FRED)
+│   ├── carga_db.py         # Hito 2: API -> db/macro.db (catálogo de las 14 series)
+│   ├── aplicar_sql.py      # crea las vistas de sql/01_vistas.sql en la base
+│   ├── exportar_powerbi.py # vista consolidada para Power BI (opcional)
 │   └── dashboard.py        # Hito 3: dashboard generado solo desde la base SQL
-├── db/
-│   └── macro.db            # base SQLite: bloques, series_catalogo, observaciones, log_carga
+├── db/                     # NO se versiona (.gitignore): aquí va macro.db
+├── data/                   # carpeta de trabajo local (vacía en el repo)
 ├── sql/
+│   ├── 00_esquema_macro.sql # tablas de macro.db: bloques, series_catalogo, observaciones, log_carga
+│   ├── 01_esquema.sql      # esquema de la plantilla del curso (no lo usa macro.db)
 │   ├── 01_vistas.sql       # vistas: v_obs_mensual, v_transformaciones, v_panel, v_panel_d12
+│   ├── 02_consultas_ejemplo.sql
 │   ├── 04_resumen_por_bloque.sql
 │   ├── 05_resumen_tpm_anual.sql
 │   └── 06_huecos_mensuales.sql
 ├── notebooks/
-│   ├── analisis_tpm.ipynb  # Hito 2: análisis exploratorio, coyuntura y relaciones
-│   └── hito3_tpm.ipynb     # Hito 3: modelos, evaluación fuera de muestra, proyección y dashboard
-├── figuras/                # figuras generadas por hito3_tpm.ipynb (las del informe)
+│   ├── 01_pipeline_datos.ipynb   # plantilla del curso: extracción, carga y SQL
+│   ├── 02_analisis_ejemplo.ipynb # plantilla del curso: ejemplo con una serie
+│   ├── analisis_tpm.ipynb        # Hito 2: análisis exploratorio, coyuntura y relaciones
+│   └── hito3_tpm.ipynb           # Hito 3: modelos, evaluación fuera de muestra, proyección y dashboard
+├── figuras/                # f1-f8 y dashboard_tpm.png, generadas por hito3_tpm.ipynb
+├── dashboard/
+│   └── README_powerbi.md   # cómo conectar Power BI a la base (opcional)
+├── docs/
+│   └── razones_series.md   # razón económica de cada serie
 └── informe/
     ├── Hito1_Propuesta_TPM.pdf
-    ├── Informe_Final_Hito3_TPM.pdf
-    └── Presentacion_Hito3_TPM.pdf
+    └── Informe_Final_Hito3_TPM.pdf
 ```
+
+`db/macro.db` contiene las tablas `bloques`, `series_catalogo`, `observaciones` y `log_carga` (Hito 2), y las que escribe el notebook del Hito 3: `pronosticos_oos`, `metricas_oos`, `proyeccion_tpm` y `resultados_taylor`. No se sube al repositorio.
 
 ## Pipeline
 
@@ -96,7 +110,12 @@ El archivo `.env` está en `.gitignore`: **las credenciales nunca se suben al re
 
 ```bash
 python src/carga_db.py --hasta 2026-10-19
+python src/aplicar_sql.py
 ```
+
+`carga_db.py` crea `db/macro.db` con el esquema de `sql/00_esquema_macro.sql`, descarga las 14 series desde enero de 2003 y registra cada descarga en `log_carga`. Debe terminar con 14 `[OK]`. `aplicar_sql.py` crea las vistas.
+
+Si `db/macro.db` ya tiene datos, `carga_db.py` se detiene y no modifica la base. Para recargarla hay que agregar `--forzar`. Para construir una base aparte, sin tocar la existente, se usa `--db otra/ruta.db`.
 
 - `--hasta 2026-10-19` es la fecha de corte usada en el informe final (registrada en la tabla `log_carga`). Con esa fecha se reproducen **exactamente** las cifras, tablas y figuras del informe.
 - Sin `--hasta`, se descargan los datos hasta hoy: los modelos se re-estiman con la información nueva y las cifras cambian (es el uso normal como monitor).
@@ -155,7 +174,8 @@ Todas están justificadas en el notebook y en el informe. Las diferencias respec
 - **Partición:** entrenamiento ene-2003 a jun-2023; evaluación jul-2023 a oct-2026, con origen móvil y ventana expansiva.
 - **Prevención de *look-ahead bias*:** los regresores entran con su rezago de publicación (IPC y expectativas en *t−1*, Imacec en *t−2*). La brecha de actividad usa un filtro HP de una cola.
 - **ARIMA(1,1,1):** d = 1 según ADF; el orden se eligió por BIC con la muestra de entrenamiento. La parte estacional se probó y se descartó.
-- **Regla de Taylor con suavizamiento**, estimada por MCO con errores HAC de Newey-West.
+- **Regla de Taylor con suavizamiento**, estimada por MCO con errores HAC de Newey-West. Con la muestra completa (2010-2026): ρ ≈ 0,95, β_π ≈ 1,4 (cumple el principio de Taylor), β_y ≈ 0,5 y neutral implícita ≈ 3,1%. **Limitación principal:** la regla no es estable; sin 2020-2023, β_π cae a 0,45 y deja de ser significativo.
+- **Combinación ARIMA-Taylor** (promedio simple) como proyección central, con banda de 80% construida con los errores fuera de muestra (±1,28·RMSE por horizonte), porque los residuos del ARIMA no son normales (curtosis ≈ 13).
 - **Evaluación:** dos benchmarks ingenuos (caminata aleatoria y promedio histórico). Métricas RMSE, MAE, sesgo, Theil U, R² fuera de muestra y prueba de Diebold-Mariano.
 
 ## Entregables por hito
@@ -163,8 +183,8 @@ Todas están justificadas en el notebook y en el informe. Las diferencias respec
 | Hito | Entregable |
 |---|---|
 | 1 | `informe/Hito1_Propuesta_TPM.pdf` |
-| 2 | `src/carga_db.py`, `db/macro.db`, `sql/`, `notebooks/analisis_tpm.ipynb` |
-| 3 | `notebooks/hito3_tpm.ipynb`, `src/dashboard.py`, `figuras/`, `informe/Informe_Final_Hito3_TPM.pdf`, presentación |
+| 2 | `src/carga_db.py`, `db/macro.db` (local, no versionada), `sql/`, `notebooks/analisis_tpm.ipynb` |
+| 3 | `notebooks/hito3_tpm.ipynb`, `src/dashboard.py`, `figuras/`, `informe/Informe_Final_Hito3_TPM.pdf` |
 
 ## Uso de herramientas de IA
 
