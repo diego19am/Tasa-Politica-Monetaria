@@ -1,20 +1,17 @@
-# Credenciales: nunca al repositorio
+# Credenciales (nunca se suben)
 .env
 
-# Datos y base de datos: se regeneran con src/carga_db.py
-data/
-db/
-*.db
-*.sqlite
-
-# Python / Jupyter
+# Python
 __pycache__/
 *.pyc
-.ipynb_checkpoints/
 .venv/
 venv/
+.ipynb_checkpoints/
 
-# Sistema y editor
+# Sistema
 .DS_Store
 Thumbs.db
-.vscode/
+
+# Archivos locales de Hito 3
+respaldo_github/
+db/

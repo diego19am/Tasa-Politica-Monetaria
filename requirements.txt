@@ -1,9 +1,12 @@
+# Análisis, modelos y dashboard (Hito 3)
 pandas>=2.0
 numpy>=1.24
+scipy>=1.10
+statsmodels>=0.14
+matplotlib>=3.7
+jupyter>=1.0
+
+# Descarga de datos (src/carga_db.py, Hito 2)
+# Revisar los import de carga_db.py y dejar aquí las librerías que use:
 requests>=2.31
 python-dotenv>=1.0
-SQLAlchemy>=2.0
-matplotlib>=3.7
-statsmodels>=0.14
-scikit-learn>=1.3
-jupyter
