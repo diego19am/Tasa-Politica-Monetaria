@@ -18,6 +18,53 @@ Con datos hasta octubre de 2026, la proyección central lleva la TPM desde **4,5
 
 ---
 
+## Interpretación económica
+
+### Cómo funciona la TPM (los mecanismos que pone a prueba el proyecto)
+
+La TPM es el costo del dinero a un día que fija el Banco Central de Chile (BCCh) para que la inflación esté en 3% en un horizonte de dos años. Su efecto pasa por una cadena con 12 a 24 meses de rezago:
+
+```
+TPM ↑ → tasas de mercado ↑ (créditos, depósitos, bonos) → consumo e inversión ↓
+    → demanda ↓ (brecha de actividad negativa) → inflación ↓ hacia la meta de 3%
+```
+
+A esa cadena se suman tres mecanismos de la propuesta (Hito 1):
+- **Canal cambiario:** si la TPM queda muy bajo la tasa de la Fed, el peso se deprecia y encarece lo importado.
+- **Expectativas ancladas:** si la gente cree en la meta, el BCCh no necesita reaccionar a cada shock.
+- **Gradualismo:** la TPM se mueve de a 25 pb y en secuencias, por eso es muy persistente.
+
+Los datos respaldan los dos canales principales: la inflación y las expectativas anticipan a la TPM con 3 a 6 meses de rezago, y los aumentos del desempleo anteceden recortes. La relación con la Fed y con el dólar no es robusta fuera de 2020-2023.
+
+### Coyuntura: ¿por qué el BCCh no baja la TPM?
+
+La TPM está en 4,50% desde diciembre de 2025. Hay razones para bajarla: la inflación de fondo ya está en la meta (subyacente 3,2%, expectativas a dos años en 3,0%) y hay holgura (desempleo 9,6%, Imacec −0,2%). También hay razones para esperar:
+- la inflación total está en 4,1% por un shock de combustibles que hay que confirmar como transitorio;
+- la TPM está solo 0,75 pp sobre la Fed;
+- 4,5% ya está dentro del rango de tasa neutral del BCCh (3,75%–4,75%).
+
+### Lo que dice la regla de Taylor
+
+Con datos 2010-2026, el BCCh cumple el **principio de Taylor** (β_π = 1,43 > 1). Si la inflación sube 1 pp, la TPM sube 1,43 pp en el largo plazo; la tasa real sube 0,43 pp y eso enfría la demanda. Además reacciona a la actividad (β_y = 0,51) y se mueve gradualmente: cada mes cierra solo 5% de la distancia a la tasa de la regla (ρ = 0,95). Esta respuesta, sin embargo, depende del ciclo de alzas 2021-22.
+
+### El hallazgo central: la tasa neutral
+
+La tasa neutral es la TPM que ni estimula ni enfría la economía, y no se observa: se estima. La neutral implícita en nuestra regla es 3,1% (promedio 2010-2026); la del BCCh, 3,75%–4,75%.
+- **Con la neutral histórica,** la regla pide bajar la TPM hacia ~4%.
+- **Con la neutral del BCCh (4,25%),** la regla es coherente con mantenerla en ~4,5%.
+
+La diferencia entre nuestros dos modelos es, en el fondo, una pregunta sobre cuál es la neutral.
+
+### Qué significa la proyección para la economía
+
+- **Tasa real:** con expectativas en 3%, la TPM real queda entre 1,1 y 1,3 pp hasta 2028. Es una política levemente contractiva.
+- **Crédito:** con uno o dos recortes en dos años, las tasas de créditos y bonos se moverían poco.
+- **Tipo de cambio:** con un diferencial de 0,75 pp con la Fed, recortes más rápidos presionarían al peso.
+- **Riesgos al alza:** inflación persistente o neutral más alta, con la TPM en ~4,5%–4,8% y sin recortes.
+- **Riesgos a la baja:** una actividad más débil, con la TPM cerca de 2,9% en 2028.
+
+---
+
 ## Estructura del repositorio
 
 ```
